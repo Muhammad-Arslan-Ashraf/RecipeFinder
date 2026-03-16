@@ -7,8 +7,6 @@ const Categories = () => {
     "Beef",
     "Seafood",
     "Vegetarian",
-    "Dessert",
-    "Pasta",
     "Breakfast",
   ];
   return (

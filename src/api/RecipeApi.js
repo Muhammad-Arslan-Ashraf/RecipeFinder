@@ -8,9 +8,12 @@ const api = axios.create({
 
 // getting all recipes
 export const getAllRecipes = async (query = "") => {
-  try {
-    return await api.get(`/search.php?s=${query}`);
-  } catch (error) {
-    console.log(error);
-  }
+  const res = await api.get(`/search.php?s=${query}`);
+  return res.data.meals || [];
+};
+
+// getting recipe by id
+export const getRecipeById = async (id) => {
+  const res = await api.get(`/lookup.php?i=${id}`);
+  return res.data.meals?.[0];
 };

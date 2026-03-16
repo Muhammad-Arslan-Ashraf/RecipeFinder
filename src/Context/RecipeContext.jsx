@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 const RecipeContext = createContext();
 
 export const RecipeProvider = ({ children }) => {
-  const [recipesData, setRecipesData] = useState([]);
+  // const [recipesData, setRecipesData] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const {
     searchQuery,
@@ -27,15 +27,26 @@ export const RecipeProvider = ({ children }) => {
     setSelectedCategory(category);
   };
 
-  // TODO:   all recipes data
-  const allRecipeData = useCallback(async (category) => {
-    try {
-      const res = await getAllRecipes(category === "All" ? "" : category);
-      setRecipesData(res.data.meals || []);
-    } catch (error) {
-      console.log("recipes not loaded:", error);
-    }
-  }, []);
+  const {
+    data: recipesData = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["recipes", selectedCategory],
+    queryFn: () =>
+      getAllRecipes(selectedCategory === "All" ? "" : selectedCategory),
+  });
+  console.log(recipesData);
+  //    all recipes data
+  // const allRecipeData = useCallback(async (category) => {
+  //   try {
+  //     const res = await getAllRecipes(category === "All" ? "" : category);
+  //     setRecipesData(res.data.meals || []);
+  //   } catch (error) {
+  //     console.log("recipes not loaded:", error);
+  //   }
+  // }, []);
 
   // TODO:   filter recipes by category
   const filteredRecipes = useMemo(() => {
@@ -52,16 +63,15 @@ export const RecipeProvider = ({ children }) => {
     setRecipesData((prev) => prev.filter((recipe) => recipe.idMeal !== id));
   }, []);
 
-  // TODO:   fetching all recipes data on component mount
-  useEffect(() => {
-    allRecipeData(selectedCategory);
-  }, [selectedCategory, allRecipeData]);
+  //   fetching all recipes data on component mount
+  // useEffect(() => {
+  //   allRecipeData(selectedCategory);
+  // }, [selectedCategory, allRecipeData]);
 
   //   TODO:   context value
   const contextValue = useMemo(
     () => ({
       recipesData,
-      allRecipeData,
       deleteRecipe,
       selectedCategory,
       handleCategory,
@@ -70,10 +80,12 @@ export const RecipeProvider = ({ children }) => {
       setSearchQuery,
       handleChange,
       handleSearchClick,
+      isLoading,
+      isError,
+      error,
     }),
     [
       recipesData,
-      allRecipeData,
       deleteRecipe,
       selectedCategory,
       handleCategory,
@@ -82,6 +94,9 @@ export const RecipeProvider = ({ children }) => {
       setSearchQuery,
       handleChange,
       handleSearchClick,
+      isLoading,
+      isError,
+      error,
     ],
   );
 

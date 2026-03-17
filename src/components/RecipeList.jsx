@@ -33,7 +33,11 @@ const RecipeList = () => {
               country={recipeData.strArea}
               Category={recipeData.strCategory}
               info={recipeData.strInstructions}
-              onClickDelete={() => deleteRecipe(recipeData.idMeal)}
+              onClickDelete={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                deleteRecipe(recipeData.idMeal);
+              }}
             />
           </NavLink>
         ))}

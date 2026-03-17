@@ -8,7 +8,7 @@ import {
 } from "react";
 import { getAllRecipes } from "../api/RecipeApi";
 import { useSearch } from "../Hooks/useSearch";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 const RecipeContext = createContext();
 
@@ -21,8 +21,9 @@ export const RecipeProvider = ({ children }) => {
     searchData,
     handleChange,
     handleSearchClick,
+    submittedQuery,
   } = useSearch();
-  // TODO:  category change handler
+  //  category change handler
   const handleCategory = (category) => {
     setSelectedCategory(category);
   };
@@ -37,38 +38,33 @@ export const RecipeProvider = ({ children }) => {
     queryFn: () =>
       getAllRecipes(selectedCategory === "All" ? "" : selectedCategory),
   });
-  console.log(recipesData);
-  //    all recipes data
-  // const allRecipeData = useCallback(async (category) => {
-  //   try {
-  //     const res = await getAllRecipes(category === "All" ? "" : category);
-  //     setRecipesData(res.data.meals || []);
-  //   } catch (error) {
-  //     console.log("recipes not loaded:", error);
-  //   }
-  // }, []);
-
-  // TODO:   filter recipes by category
+  //filter recipes by category
   const filteredRecipes = useMemo(() => {
-    if (searchQuery) {
+    if (submittedQuery) {
       return searchData;
     }
     return selectedCategory === "All"
       ? recipesData
       : recipesData.filter((recipe) => recipe.strCategory === selectedCategory);
-  }, [recipesData, selectedCategory, searchData]);
+  }, [recipesData, selectedCategory, searchData, searchQuery]);
 
-  // TODO:   DELETE recipe by id
-  const deleteRecipe = useCallback((id) => {
-    setRecipesData((prev) => prev.filter((recipe) => recipe.idMeal !== id));
-  }, []);
+  //!   get query client instance for cache manipulation
+  const queryClient = useQueryClient();
+  // DELETE recipe by id
+  const deleteRecipe = useCallback(
+    (id) => {
+      // Optimistically update the cache by removing the deleted recipe
+      queryClient.setQueryData(
+        ["recipes", selectedCategory],
+        (oldData = []) => {
+          return oldData.filter((recipe) => recipe.idMeal !== id);
+        },
+      );
+    },
+    [queryClient, selectedCategory],
+  );
 
-  //   fetching all recipes data on component mount
-  // useEffect(() => {
-  //   allRecipeData(selectedCategory);
-  // }, [selectedCategory, allRecipeData]);
-
-  //   TODO:   context value
+  //  context value
   const contextValue = useMemo(
     () => ({
       recipesData,

@@ -24,8 +24,11 @@ const Card = ({ country, Category, info, Img, dishName, onClickDelete }) => {
           <div className="flex justify-between items-center">
             <span className="text-xs text-white/35">{country}</span>
             <button
-              onClick={onClickDelete}
-              className="text-xs text-red-400/60 border border-red-400/20 px-3 py-1 rounded-md hover:bg-red-400/10 hover:text-red-400 hover:border-red-400/40 transition-all"
+              type="button"
+              onClick={(e) => {
+                onClickDelete(e);
+              }}
+              className="text-xs text-red-400/60 border border-red-400/20 px-3 py-1 rounded-md hover:bg-red-400/10 hover:text-red-400 hover:border-red-400/40 transition-all cursor-pointer"
             >
               Delete
             </button>

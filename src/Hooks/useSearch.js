@@ -1,35 +1,26 @@
 import { useCallback, useState } from "react";
 import { getAllRecipes } from "../api/RecipeApi";
+import { useQuery } from "@tanstack/react-query";
 
 export const useSearch = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchData, setSearchData] = useState([]);
+  const [submittedQuery, setSubmittedQuery] = useState("");
+
+  const { data: searchData = [] } = useQuery({
+    queryKey: ["search", submittedQuery],
+    queryFn: () => getAllRecipes(submittedQuery),
+    enabled: !!submittedQuery, // only run query when there is a submitted query
+  });
   const handleChange = useCallback((query) => {
     setSearchQuery(query);
     if (!query) {
-      [];
+      setSubmittedQuery("");
     }
-    // CLEAR TIMEOUT IF USER IS STILL TYPING
-    // clearTimeout(window.searchTimeout);
-
-    // new timeout to fetch data after user stops typing for 500ms
-    // window.searchTimeout = setTimeout(async () => {
-    //   try {
-    //     const res = await getAllRecipes(query);
-    //     setSearchData(res.data.meals || []);
-    //   } catch (error) {
-    //     console.log("Search failed!", error);
-    //   }
-    // }, 500);
   }, []);
-  //   TODO:   handle search button click
+
+  //!  handle search button click
   const handleSearchClick = useCallback(async () => {
-    try {
-      const res = await getAllRecipes(searchQuery);
-      setSearchData(res.data.meals || []);
-    } catch (error) {
-      console.log("Search failed!", error);
-    }
+    setSubmittedQuery(searchQuery);
   }, [searchQuery]);
   return {
     searchQuery,
@@ -37,5 +28,6 @@ export const useSearch = () => {
     searchData,
     handleChange,
     handleSearchClick,
+    submittedQuery,
   };
 };

@@ -1,5 +1,3 @@
-import React from "react";
-import { useSearch } from "../Hooks/useSearch";
 import { useRecipeContext } from "../Context/RecipeContext";
 
 const Hero = () => {

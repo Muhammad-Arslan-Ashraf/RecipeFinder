@@ -1,10 +1,3 @@
-import React from "react";
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import Categories from "./components/Categories";
-import Stats from "./components/Stats";
-import RecipeList from "./components/RecipeList";
-import Pagination from "./components/Pagination";
 import { RecipeProvider } from "./Context/RecipeContext";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Layout from "./components/Layout/Layout";
